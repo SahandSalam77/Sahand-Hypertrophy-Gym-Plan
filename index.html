@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="GymPlan"/>
+<meta name="theme-color" content="#c8f54a"/>
+<link rel="manifest" href="manifest.json"/>
+<title>Hypertrophy Plan v2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg: #0d0d0d;
+  --surface: #141414;
+  --card: #1a1a1a;
+  --border: #2a2a2a;
+  --accent: #c8f54a;
+  --accent-dim: rgba(200,245,74,0.12);
+  --text: #e8e8e8;
+  --muted: #666;
+  --cb: #ff6b35;
+  --bt: #4a9eff;
+  --ls: #c8f54a;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.6; display: flex; flex-direction: column; }
+
+/* TOP BAR */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: calc(var(--safe-top) + 12px) 16px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.topbar-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 0.05em; color: #fff; }
+.topbar-title span { color: var(--accent); }
+.timer-btn { background: var(--accent-dim); border: 1px solid rgba(200,245,74,0.3); color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 6px 14px; border-radius: 4px; cursor: pointer; }
+
+/* CONTENT */
+.content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(var(--safe-bot) + 80px); }
+
+/* HERO */
+.hero { padding: 24px 16px 16px; border-bottom: 1px solid var(--border); }
+.hero-tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 8px; }
+.hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: 48px; line-height: 0.92; color: #fff; letter-spacing: 0.02em; margin-bottom: 12px; }
+.hero h1 span { color: var(--accent); }
+.meta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.meta-pill { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; border-radius: 2px; }
+.meta-pill b { color: var(--text); }
+
+/* PHASE TABS */
+.phase-tabs { display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.phase-tabs::-webkit-scrollbar { display: none; }
+.phase-tab { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: var(--muted); padding: 12px 16px; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; background: none; border-top: none; border-left: none; border-right: none; text-transform: uppercase; transition: color 0.15s; }
+.phase-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* PHASE BANNER */
+.phase-banner { margin: 16px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 14px 16px; }
+.phase-name { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--accent); letter-spacing: 0.04em; margin-bottom: 4px; }
+.phase-desc { font-size: 11px; color: var(--muted); }
+
+/* DAY CARDS */
+.days-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+.day-card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.day-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; user-select: none; }
+.day-num { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); min-width: 22px; }
+.day-label { font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 0.03em; flex: 1; line-height: 1.2; }
+.day-label.cb { color: var(--cb); }
+.day-label.bt { color: var(--bt); }
+.day-label.ls { color: var(--ls); }
+.day-label.rest { color: var(--muted); }
+.day-dow { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+.chev { color: var(--muted); font-size: 11px; transition: transform 0.2s; margin-left: 4px; }
+.day-card.open .chev { transform: rotate(180deg); }
+
+/* EXERCISE LIST */
+.ex-list { display: none; border-top: 1px solid var(--border); padding: 8px 0; }
+.day-card.open .ex-list { display: block; }
+
+/* SECTION LABEL */
+.ex-section { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding: 10px 16px 4px; border-top: 1px solid rgba(255,255,255,0.04); margin-top: 4px; }
+.ex-section:first-child { border-top: none; margin-top: 0; }
+
+.ex-item { padding: 11px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+.ex-item:last-child { border-bottom: none; }
+.ex-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.ex-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.ex-tip { font-size: 11px; color: var(--muted); margin-top: 3px; font-style: italic; }
+.ex-right { text-align: right; }
+.sets-badge { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; white-space: nowrap; display: block; }
+.sets-badge.cb { color: var(--cb); }
+.sets-badge.bt { color: var(--bt); }
+.sets-badge.ls { color: var(--ls); }
+.rest-tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 2px; margin-top: 4px; display: inline-block; cursor: pointer; transition: background 0.15s; }
+.rest-tag:active { background: var(--accent-dim); color: var(--accent); }
+
+/* TECHNIQUE TAG */
+.tech-tag { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.06em; padding: 1px 5px; border-radius: 2px; margin-top: 3px; }
+.tech-tag.drop { background: rgba(255,107,53,0.15); color: var(--cb); }
+.tech-tag.slow { background: rgba(74,158,255,0.15); color: var(--bt); }
+.tech-tag.peak { background: rgba(200,245,74,0.15); color: var(--ls); }
+.tech-tag.super { background: rgba(180,100,255,0.15); color: #b464ff; }
+
+/* NOTES */
+.notes-section { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.note-card { background: var(--surface); border: 1px solid var(--border); padding: 14px 16px; border-radius: 4px; }
+.note-title { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: var(--accent); text-transform: uppercase; margin-bottom: 8px; }
+.note-card p, .note-card li { font-size: 12px; color: var(--muted); line-height: 1.7; }
+.note-card ul { padding-left: 14px; }
+.note-card li { margin-bottom: 3px; }
+.note-card b { color: var(--text); }
+
+/* PROGRESSION */
+.prog-block { margin: 16px; background: var(--accent-dim); border: 1px solid rgba(200,245,74,0.2); padding: 16px; border-radius: 4px; }
+.prog-block h3 { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--accent); letter-spacing: 0.04em; margin-bottom: 12px; }
+.prog-item { margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+.prog-item b { display: block; color: var(--text); font-size: 13px; margin-bottom: 2px; }
+
+/* WEEK PANEL */
+.week-panel { display: none; }
+.week-panel.active { display: block; }
+
+/* TIMER */
+.timer-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 200; align-items: center; justify-content: center; flex-direction: column; gap: 24px; }
+.timer-overlay.show { display: flex; }
+.timer-circle { width: 200px; height: 200px; border-radius: 50%; border: 3px solid var(--border); display: flex; align-items: center; justify-content: center; flex-direction: column; background: var(--card); position: relative; }
+.timer-svg { position: absolute; top: 0; left: 0; width: 200px; height: 200px; transform: rotate(-90deg); }
+.timer-ring { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 596; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear, stroke 0.3s; }
+.timer-time { font-family: 'Bebas Neue', sans-serif; font-size: 56px; color: var(--accent); letter-spacing: 0.04em; position: relative; z-index: 1; }
+.timer-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 0.1em; position: relative; z-index: 1; }
+.timer-presets { display: flex; gap: 10px; }
+.preset-btn { font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 8px 16px; border: 1px solid var(--border); background: var(--card); color: var(--muted); border-radius: 4px; cursor: pointer; transition: all 0.15s; }
+.preset-btn.sel { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.timer-controls { display: flex; gap: 12px; }
+.ctrl-btn { font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 12px 24px; border-radius: 4px; cursor: pointer; border: none; }
+.ctrl-start { background: var(--accent); color: #0d0d0d; font-weight: 600; }
+.ctrl-reset { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+.ctrl-close { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+
+/* IOS HINT */
+.ios-hint { display: none; position: fixed; bottom: calc(var(--safe-bot) + 16px); left: 16px; right: 16px; background: var(--surface); border: 1px solid rgba(200,245,74,0.3); padding: 14px 16px; border-radius: 8px; z-index: 150; flex-direction: column; gap: 6px; }
+.ios-hint.show { display: flex; }
+.ios-hint p { font-size: 12px; color: var(--muted); }
+.ios-hint b { color: var(--text); }
+.ios-hint-close { align-self: flex-end; color: var(--muted); font-size: 12px; background: none; border: none; cursor: pointer; font-family: 'JetBrains Mono', monospace; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">HYPER <span>V2</span></div>
+  <button class="timer-btn" onclick="openTimer(90)">⏱ REST TIMER</button>
+</div>
+
+<div class="content">
+
+  <div class="hero">
+    <div class="hero-tag">// Intermediate Hypertrophy — 12 Weeks</div>
+    <h1>MAX<br>SIZE +<br><span>SHAPE</span></h1>
+    <div class="meta-row">
+      <div class="meta-pill"><b>183cm</b> · 83kg</div>
+      <div class="meta-pill"><b>Intermediate</b></div>
+      <div class="meta-pill"><b>6 days</b>/week</div>
+      <div class="meta-pill"><b>2× frequency</b></div>
+    </div>
+  </div>
+
+  <div class="phase-tabs">
+    <button class="phase-tab active" onclick="showPhase(0,this)">WK 1–4</button>
+    <button class="phase-tab" onclick="showPhase(1,this)">WK 5–8</button>
+    <button class="phase-tab" onclick="showPhase(2,this)">WK 9–12</button>
+  </div>
+
+  <!-- ══ PHASE 1 ══ -->
+  <div class="week-panel active" id="phase-0">
+    <div class="phase-banner">
+      <div class="phase-name">Phase 1 — Volume Accumulation</div>
+      <div class="phase-desc">Build your base volume. 70–75% 1RM. 2–3 RIR. Focus on mind-muscle connection and perfecting technique on every rep.</div>
+    </div>
+
+    <div class="days-list">
+
+      <!-- D1: CHEST + BICEPS -->
+      <div class="day-card open" id="d1">
+        <div class="day-header" onclick="toggle('d1')">
+          <span class="day-num">D1</span>
+          <div class="day-label cb">CHEST + BICEPS<br><span style="font-size:12px;font-family:'Inter',sans-serif;font-weight:400;color:var(--muted)">Compound-led · Flat focus</span></div>
+          <span class="day-dow">MON</span>
+          <span class="chev">▼</span>
+        </div>
+        <div class="ex-list">
+          <div class="ex-section">// CHEST — COMPOUNDS</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Flat Barbell Bench Press</div><div class="ex-sub">Primary chest mass builder</div><div class="ex-tip">Retract scapula, slight arch, drive feet into floor</div></div>
+            <div class="ex-right"><span class="sets-badge cb">5 × 6–8</span><span class="rest-tag" onclick="openTimer(120)">2 min</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Incline Dumbbell Press</div><div class="ex-sub">Upper chest thickness</div><div class="ex-tip">30° incline — higher kills shoulder, lower kills upper chest</div></div>
+            <div class="ex-right"><span class="sets-badge cb">4 × 8–10</span><span class="rest-tag" onclick="openTimer(90)">90s</span></div>
+          </div>
+          <div class="ex-section">// CHEST — ISOLATION</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Cable Crossover (Low to High)</div><div class="ex-sub">Upper chest sweep + inner chest</div><div class="ex-tip">Squeeze and hold 1s at peak contraction<br><span class="tech-tag peak">PEAK HOLD</span></div></div>
+            <div class="ex-right"><span class="sets-badge cb">3 × 12–15</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Pec Deck Machine Fly</div><div class="ex-sub">Inner chest detail + pump finisher</div><div class="ex-tip">Don't slam the weight — control the negative<br><span class="tech-tag slow">SLOW NEG</span></div></div>
+            <div class="ex-right"><span class="sets-badge cb">3 × 15</span><span class="rest-tag" onclick="openTimer(45)">45s</span></div>
+          </div>
+          <div class="ex-section">// BICEPS</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Barbell Curl</div><div class="ex-sub">Bicep mass — both heads</div><div class="ex-tip">Supinate fully at top, don't swing</div></div>
+            <div class="ex-right"><span class="sets-badge cb">4 × 8–10</span><span class="rest-tag" onclick="openTimer(75)">75s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Incline Dumbbell Curl</div><div class="ex-sub">Long head stretch — peak bicep</div><div class="ex-tip">Arms hang fully behind body at bottom — maximum stretch<br><span class="tech-tag slow">SLOW NEG</span></div></div>
+            <div class="ex-right"><span class="sets-badge cb">3 × 10–12</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Cable Curl (Straight Bar)</div><div class="ex-sub">Constant tension finisher</div><div class="ex-tip">Elbows fixed, squeeze hard at top<br><span class="tech-tag drop">DROP SET</span></div></div>
+            <div class="ex-right"><span class="sets-badge cb">3 × 12 +DS</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D2: BACK + TRICEPS -->
+      <div class="day-card" id="d2">
+        <div class="day-header" onclick="toggle('d2')">
+          <span class="day-num">D2</span>
+          <div class="day-label bt">BACK + TRICEPS<br><span style="font-size:12px;font-family:'Inter',sans-serif;font-weight:400;color:var(--muted)">Width + thickness · Tri finish</span></div>
+          <span class="day-dow">TUE</span>
+          <span class="chev">▼</span>
+        </div>
+        <div class="ex-list">
+          <div class="ex-section">// BACK — WIDTH</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Weighted Pull-Ups</div><div class="ex-sub">Lat width — king of back exercises</div><div class="ex-tip">Full dead hang at bottom, pull elbows to hips not hands to bar</div></div>
+            <div class="ex-right"><span class="sets-badge bt">4 × 6–8</span><span class="rest-tag" onclick="openTimer(120)">2 min</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Wide-Grip Lat Pulldown</div><div class="ex-sub">Lat flare + volume</div><div class="ex-tip">Lean back 15°, drive elbows down and back<br><span class="tech-tag slow">SLOW NEG</span></div></div>
+            <div class="ex-right"><span class="sets-badge bt">3 × 10–12</span><span class="rest-tag" onclick="openTimer(75)">75s</span></div>
+          </div>
+          <div class="ex-section">// BACK — THICKNESS</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Barbell Bent-Over Row</div><div class="ex-sub">Mid-back mass + rhomboids</div><div class="ex-tip">45° hinge, pull to lower chest, chest stays up</div></div>
+            <div class="ex-right"><span class="sets-badge bt">4 × 8</span><span class="rest-tag" onclick="openTimer(90)">90s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Single-Arm DB Row</div><div class="ex-sub">Unilateral thickness + stretch</div><div class="ex-tip">Let the weight pull your shoulder down at bottom for full stretch</div></div>
+            <div class="ex-right"><span class="sets-badge bt">3 × 10–12</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Face Pulls</div><div class="ex-sub">Rear delt + upper trap + rotator cuff</div><div class="ex-tip">Pull to forehead, elbows high — non-negotiable for shoulder health</div></div>
+            <div class="ex-right"><span class="sets-badge bt">3 × 20</span><span class="rest-tag" onclick="openTimer(45)">45s</span></div>
+          </div>
+          <div class="ex-section">// TRICEPS</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Close-Grip Bench Press</div><div class="ex-sub">Tricep compound — all 3 heads</div><div class="ex-tip">Hands just inside shoulder width, elbows at 45° to body</div></div>
+            <div class="ex-right"><span class="sets-badge bt">4 × 8–10</span><span class="rest-tag" onclick="openTimer(90)">90s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Overhead Cable Tricep Extension</div><div class="ex-sub">Long head stretch — biggest head</div><div class="ex-tip">Arms fully overhead, feel the long head stretch at bottom<br><span class="tech-tag slow">SLOW NEG</span></div></div>
+            <div class="ex-right"><span class="sets-badge bt">3 × 12</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Rope Pushdown</div><div class="ex-sub">Lateral head isolation + pump</div><div class="ex-tip">Spread the rope at bottom, elbows pinned<br><span class="tech-tag drop">DROP SET</span></div></div>
+            <div class="ex-right"><span class="sets-badge bt">3 × 15 +DS</span><span class="rest-tag" onclick="openTimer(45)">45s</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D3: LEGS + SHOULDERS -->
+      <div class="day-card" id="d3">
+        <div class="day-header" onclick="toggle('d3')">
+          <span class="day-num">D3</span>
+          <div class="day-label ls">LEGS + SHOULDERS<br><span style="font-size:12px;font-family:'Inter',sans-serif;font-weight:400;color:var(--muted)">Squat-led · Full shoulder</span></div>
+          <span class="day-dow">WED</span>
+          <span class="chev">▼</span>
+        </div>
+        <div class="ex-list">
+          <div class="ex-section">// LEGS — QUAD DOMINANT</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Barbell Back Squat</div><div class="ex-sub">Full lower body — primary mass builder</div><div class="ex-tip">Break parallel, knees track toes, brace hard before descent</div></div>
+            <div class="ex-right"><span class="sets-badge ls">5 × 5–7</span><span class="rest-tag" onclick="openTimer(150)">2.5 min</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Leg Press</div><div class="ex-sub">Quad overload with less CNS fatigue</div><div class="ex-tip">High and wide foot = more glute. Low and narrow = more quad.</div></div>
+            <div class="ex-right"><span class="sets-badge ls">4 × 10–12</span><span class="rest-tag" onclick="openTimer(90)">90s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Leg Extension</div><div class="ex-sub">Quad sweep isolation</div><div class="ex-tip">Hold contraction 1s at top — squeeze the quad hard<br><span class="tech-tag peak">PEAK HOLD</span></div></div>
+            <div class="ex-right"><span class="sets-badge ls">3 × 15</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+          <div class="ex-section">// LEGS — POSTERIOR CHAIN</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Romanian Deadlift</div><div class="ex-sub">Hamstring + glute stretch</div><div class="ex-tip">Push hips back — not down. Feel the hamstring load, not your lower back.</div></div>
+            <div class="ex-right"><span class="sets-badge ls">4 × 10</span><span class="rest-tag" onclick="openTimer(90)">90s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Seated Leg Curl</div><div class="ex-sub">Hamstring isolation — full stretch</div><div class="ex-tip">Dorsiflex foot (toes up) for more hamstring tension<br><span class="tech-tag slow">SLOW NEG</span></div></div>
+            <div class="ex-right"><span class="sets-badge ls">3 × 12–15</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Standing Calf Raise</div><div class="ex-sub">Gastrocnemius</div><div class="ex-tip">Full stretch at bottom — pause 1s. Don't bounce.</div></div>
+            <div class="ex-right"><span class="sets-badge ls">4 × 15–20</span><span class="rest-tag" onclick="openTimer(45)">45s</span></div>
+          </div>
+          <div class="ex-section">// SHOULDERS</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Seated Dumbbell Overhead Press</div><div class="ex-sub">Anterior + medial delt mass</div><div class="ex-tip">Don't lock out fully at top — keep tension on the delt</div></div>
+            <div class="ex-right"><span class="sets-badge ls">4 × 10</span><span class="rest-tag" onclick="openTimer(90)">90s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Lateral Raise (Cable or DB)</div><div class="ex-sub">Side delt width — shape maker</div><div class="ex-tip">Lead with elbow not hand. Slight lean forward. Don't shrug.<br><span class="tech-tag drop">DROP SET</span></div></div>
+            <div class="ex-right"><span class="sets-badge ls">4 × 15–20 +DS</span><span class="rest-tag" onclick="openTimer(45)">45s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Rear Delt Fly (Cable or Machine)</div><div class="ex-sub">Posterior deltoid + upper back tie-in</div><div class="ex-tip">Arms parallel to floor — don't flare elbows too high</div></div>
+            <div class="ex-right"><span class="sets-badge ls">3 × 20</span><span class="rest-tag" onclick="openTimer(45)">45s</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D4: CHEST + BICEPS v2 -->
+      <div class="day-card" id="d4">
+        <div class="day-header" onclick="toggle('d4')">
+          <span class="day-num">D4</span>
+          <div class="day-label cb">CHEST + BICEPS ×2<br><span style="font-size:12px;font-family:'Inter',sans-serif;font-weight:400;color:var(--muted)">Incline-led · Cable emphasis</span></div>
+          <span class="day-dow">THU</span>
+          <span class="chev">▼</span>
+        </div>
+        <div class="ex-list">
+          <div class="ex-section">// CHEST — UPPER EMPHASIS</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Incline Barbell Press</div><div class="ex-sub">Upper chest compound — leads today</div><div class="ex-tip">30° bench, control the bar to upper chest, full press</div></div>
+            <div class="ex-right"><span class="sets-badge cb">5 × 6–8</span><span class="rest-tag" onclick="openTimer(120)">2 min</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Flat Dumbbell Press</div><div class="ex-sub">Chest with greater range of motion</div><div class="ex-tip">Lower DBs deeper than a bar allows — maximise stretch</div></div>
+            <div class="ex-right"><span class="sets-badge cb">4 × 10</span><span class="rest-tag" onclick="openTimer(90)">90s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Low-to-High Cable Fly</div><div class="ex-sub">Upper chest + inner chest detail</div><div class="ex-tip">Hands meet above chest level — really squeezes upper fibres<br><span class="tech-tag peak">PEAK HOLD</span></div></div>
+            <div class="ex-right"><span class="sets-badge cb">3 × 15</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Dumbbell Pullover</div><div class="ex-sub">Chest stretch + serratus</div><div class="ex-tip">Keep slight bend in elbows, feel the ribcage expand at bottom</div></div>
+            <div class="ex-right"><span class="sets-badge cb">3 × 12</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+          <div class="ex-section">// BICEPS — PEAK + SHAPE</div>
+          <div class="ex-item">
+            <div><div class="ex-name">EZ Bar Preacher Curl</div><div class="ex-sub">Short head — inner bicep thickness</div><div class="ex-tip">Full extension at bottom — don't cheat the stretch</div></div>
+            <div class="ex-right"><span class="sets-badge cb">4 × 10</span><span class="rest-tag" onclick="openTimer(75)">75s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Concentration Curl</div><div class="ex-sub">Peak contraction isolation</div><div class="ex-tip">Elbow on inner thigh, full supination at top. No swinging.<br><span class="tech-tag peak">PEAK HOLD</span></div></div>
+            <div class="ex-right"><span class="sets-badge cb">3 × 12</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Hammer Curl</div><div class="ex-sub">Brachialis + brachioradialis</div><div class="ex-tip">Brachialis pushes the bicep up — adds arm thickness<br><span class="tech-tag drop">DROP SET</span></div></div>
+            <div class="ex-right"><span class="sets-badge cb">3 × 12 +DS</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D5: BACK + TRICEPS v2 -->
+      <div class="day-card" id="d5">
+        <div class="day-header" onclick="toggle('d5')">
+          <span class="day-num">D5</span>
+          <div class="day-label bt">BACK + TRICEPS ×2<br><span style="font-size:12px;font-family:'Inter',sans-serif;font-weight:400;color:var(--muted)">Deadlift-led · Skull crushers</span></div>
+          <span class="day-dow">FRI</span>
+          <span class="chev">▼</span>
+        </div>
+        <div class="ex-list">
+          <div class="ex-section">// BACK — POWER</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Conventional Deadlift</div><div class="ex-sub">Full posterior chain — king lift</div><div class="ex-tip">Brace like you're taking a punch. Hips and bar move together off floor.</div></div>
+            <div class="ex-right"><span class="sets-badge bt">4 × 5</span><span class="rest-tag" onclick="openTimer(180)">3 min</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">T-Bar Row</div><div class="ex-sub">Mid-back density — best for thickness</div><div class="ex-tip">Chest on pad, pull to sternum. Squeeze hard at top.</div></div>
+            <div class="ex-right"><span class="sets-badge bt">4 × 8</span><span class="rest-tag" onclick="openTimer(90)">90s</span></div>
+          </div>
+          <div class="ex-section">// BACK — DETAIL</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Seated Cable Row (Close Grip)</div><div class="ex-sub">Lower trap + rhomboid contraction</div><div class="ex-tip">Pull elbows behind body, hold 1s<br><span class="tech-tag peak">PEAK HOLD</span></div></div>
+            <div class="ex-right"><span class="sets-badge bt">3 × 12</span><span class="rest-tag" onclick="openTimer(75)">75s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Straight-Arm Pulldown</div><div class="ex-sub">Lat isolation — incredible pump</div><div class="ex-tip">Arms straight, hinge at shoulder only. Best lat isolation exercise.<br><span class="tech-tag slow">SLOW NEG</span></div></div>
+            <div class="ex-right"><span class="sets-badge bt">3 × 15</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+          <div class="ex-section">// TRICEPS — MASS + DETAIL</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Skull Crushers (EZ Bar)</div><div class="ex-sub">Long + medial head mass</div><div class="ex-tip">Lower to forehead, elbows stay vertical — don't flare out</div></div>
+            <div class="ex-right"><span class="sets-badge bt">4 × 10</span><span class="rest-tag" onclick="openTimer(90)">90s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Dip (Weighted if possible)</div><div class="ex-sub">Tricep compound — all 3 heads</div><div class="ex-tip">Stay upright for tricep focus. Forward lean shifts to chest.</div></div>
+            <div class="ex-right"><span class="sets-badge bt">3 × 8–10</span><span class="rest-tag" onclick="openTimer(90)">90s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Single-Arm Overhead DB Extension</div><div class="ex-sub">Long head detail</div><div class="ex-tip">Full stretch at bottom — long head only fires when arm is overhead<br><span class="tech-tag drop">DROP SET</span></div></div>
+            <div class="ex-right"><span class="sets-badge bt">3 × 12 +DS</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D6: LEGS + SHOULDERS v2 -->
+      <div class="day-card" id="d6">
+        <div class="day-header" onclick="toggle('d6')">
+          <span class="day-num">D6</span>
+          <div class="day-label ls">LEGS + SHOULDERS ×2<br><span style="font-size:12px;font-family:'Inter',sans-serif;font-weight:400;color:var(--muted)">Hamstring-led · Lateral delt emphasis</span></div>
+          <span class="day-dow">SAT</span>
+          <span class="chev">▼</span>
+        </div>
+        <div class="ex-list">
+          <div class="ex-section">// LEGS — POSTERIOR DOMINANT</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Romanian Deadlift (Heavy)</div><div class="ex-sub">Hamstring + glute primary</div><div class="ex-tip">Load heavier than D3. Push hips back until hamstrings scream.</div></div>
+            <div class="ex-right"><span class="sets-badge ls">4 × 8</span><span class="rest-tag" onclick="openTimer(120)">2 min</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Bulgarian Split Squat</div><div class="ex-sub">Glute + quad unilateral</div><div class="ex-tip">Rear foot elevated, dumbbells. Torso slightly forward = more glute.</div></div>
+            <div class="ex-right"><span class="sets-badge ls">3 × 10/side</span><span class="rest-tag" onclick="openTimer(90)">90s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Hip Thrust (Barbell)</div><div class="ex-sub">Glute max — best glute exercise</div><div class="ex-tip">Squeeze glutes at top for 2s. Don't hyperextend your lower back.<br><span class="tech-tag peak">PEAK HOLD</span></div></div>
+            <div class="ex-right"><span class="sets-badge ls">4 × 12</span><span class="rest-tag" onclick="openTimer(75)">75s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Hack Squat</div><div class="ex-sub">Quad sweep — teardrop shape</div><div class="ex-tip">Feet low and narrow on platform for maximum quad emphasis</div></div>
+            <div class="ex-right"><span class="sets-badge ls">3 × 10–12</span><span class="rest-tag" onclick="openTimer(90)">90s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Seated Leg Curl</div><div class="ex-sub">Hamstring isolation finisher</div><div class="ex-tip">Drop set on last set — max reps at full weight, strip 20%, go again<br><span class="tech-tag drop">DROP SET</span></div></div>
+            <div class="ex-right"><span class="sets-badge ls">3 × 12 +DS</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Seated Calf Raise</div><div class="ex-sub">Soleus — the inner calf muscle</div><div class="ex-tip">Different muscle to standing — do BOTH for full calf development</div></div>
+            <div class="ex-right"><span class="sets-badge ls">4 × 20</span><span class="rest-tag" onclick="openTimer(45)">45s</span></div>
+          </div>
+          <div class="ex-section">// SHOULDERS — LATERAL EMPHASIS</div>
+          <div class="ex-item">
+            <div><div class="ex-name">Cable Lateral Raise</div><div class="ex-sub">Constant tension — best for side delts</div><div class="ex-tip">Cable from low pulley, slight lean away. More tension than dumbbells at top.</div></div>
+            <div class="ex-right"><span class="sets-badge ls">5 × 15–20</span><span class="rest-tag" onclick="openTimer(45)">45s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Arnold Press</div><div class="ex-sub">All 3 delt heads through rotation</div><div class="ex-tip">Start with palms facing you, rotate out as you press</div></div>
+            <div class="ex-right"><span class="sets-badge ls">4 × 10</span><span class="rest-tag" onclick="openTimer(75)">75s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Upright Row (Cable)</div><div class="ex-sub">Side delt + upper trap tie-in</div><div class="ex-tip">Wide grip, elbows flare out. Pull to chin level.<br><span class="tech-tag super">SUPERSET</span> with lateral raises</div></div>
+            <div class="ex-right"><span class="sets-badge ls">3 × 15</span><span class="rest-tag" onclick="openTimer(60)">60s</span></div>
+          </div>
+          <div class="ex-item">
+            <div><div class="ex-name">Face Pulls</div><div class="ex-sub">Rear delt + shoulder health</div><div class="ex-tip">Always end shoulder day with face pulls. Non-negotiable.</div></div>
+            <div class="ex-right"><span class="sets-badge ls">3 × 20</span><span class="rest-tag" onclick="openTimer(45)">45s</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D7 REST -->
+      <div class="day-card" id="d7">
+        <div class="day-header" onclick="toggle('d7')">
+          <span class="day-num">D7</span>
+          <div class="day-label rest">REST + RECOVERY<br><span style="font-size:12px;font-family:'Inter',sans-serif;font-weight:400">Grow on Sunday</span></div>
+          <span class="day-dow">SUN</span>
+          <span class="chev">▼</span>
+        </div>
+        <div class="ex-list" style="padding:14px 16px;">
+          <p style="font-size:12px;color:var(--muted);line-height:1.8">
+            Light walk, foam rolling, or yoga. <b style="color:var(--text)">Muscle is built during recovery, not during training.</b> Prioritise sleep (8h+), protein (175g+), and hydration. No cardio — you've trained 6 days.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- NOTES -->
+    <div class="notes-section">
+      <div class="note-card">
+        <div class="note-title">// Technique Keys</div>
+        <ul>
+          <li><span class="tech-tag drop">DROP SET</span> — drop weight 20–25% immediately, go to near-failure</li>
+          <li><span class="tech-tag slow">SLOW NEG</span> — 3–4s on the way down, controlled</li>
+          <li><span class="tech-tag peak">PEAK HOLD</span> — 1–2s squeeze at full contraction</li>
+          <li><span class="tech-tag super">SUPERSET</span> — no rest between paired exercises</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <div class="note-title">// Phase 1 Load</div>
+        <ul>
+          <li>Compounds: <b>70–75% 1RM</b></li>
+          <li>Isolations: moderate weight, <b>feel the muscle</b></li>
+          <li>Leave <b>2–3 RIR</b> on all sets</li>
+          <li>Log your weights every session</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <div class="note-title">// Nutrition</div>
+        <ul>
+          <li>Calories: <b>~3,200–3,400 kcal</b></li>
+          <li>Protein: <b>175–185g/day</b></li>
+          <li>Carbs before training: <b>50–80g</b></li>
+          <li>Creatine: <b>5g daily</b> — no loading needed</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 2 ══ -->
+  <div class="week-panel" id="phase-1">
+    <div class="phase-banner">
+      <div class="phase-name">Phase 2 — Intensification</div>
+      <div class="phase-desc">Same split. Heavier loads (78–85% 1RM). More drop sets. Push to 1–2 RIR. Add volume to lagging muscles.</div>
+    </div>
+    <div class="notes-section">
+      <div class="note-card">
+        <div class="note-title">// Load Changes</div>
+        <ul>
+          <li>Compounds: <b>78–85% 1RM</b>, rep range drops to 5–8</li>
+          <li>Add <b>1 extra set</b> to every compound</li>
+          <li>All isolations: <b>drop sets on every last set</b></li>
+          <li>Push within <b>1–2 RIR</b> on working sets</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <div class="note-title">// New Techniques</div>
+        <ul>
+          <li><b>Myo-rep sets</b> on cable curls and pushdowns</li>
+          <li><b>Mechanical drop sets</b> on incline → flat DB press</li>
+          <li><b>Rest-pause</b> on lateral raises — 15 reps, 10s rest, 5 more</li>
+          <li><b>Supersets</b> on smaller muscles (bis + tris same session pump)</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <div class="note-title">// Progressive Overload</div>
+        <p>Add <b>2.5kg</b> to barbell lifts weekly when you complete all reps cleanly. For dumbbells, add <b>2kg per side</b>. If you miss reps, stay at the same weight. Never sacrifice form.</p>
+      </div>
+      <div class="note-card">
+        <div class="note-title">// Weak Point Work</div>
+        <p>Add <b>2 extra sets</b> to your weakest muscle group at the end of the session it appears in. Lagging chest? Add 2 cable fly sets on D1 and D4. Lagging side delts? Add cable laterals to D3.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 3 ══ -->
+  <div class="week-panel" id="phase-2">
+    <div class="phase-banner">
+      <div class="phase-name">Phase 3 — Peak + Deload</div>
+      <div class="phase-desc">Weeks 9–11: maximum intensity, 85–90% 1RM on compounds. Week 12: mandatory deload — same movements, 40% less volume.</div>
+    </div>
+    <div class="notes-section">
+      <div class="note-card">
+        <div class="note-title">// Peak Weeks 9–11</div>
+        <ul>
+          <li>Bench, squat, deadlift: <b>85–90% 1RM</b></li>
+          <li>Rep targets: <b>3–6 reps</b> on main compounds</li>
+          <li>Train within <b>1 RIR</b> — very close to failure</li>
+          <li>Isolation volume stays high — don't drop it</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <div class="note-title">// Deload Week 12</div>
+        <ul>
+          <li>Cut <b>total sets by 40%</b></li>
+          <li><b>Keep same weights</b> — just fewer sets</li>
+          <li>No drop sets, no techniques</li>
+          <li>Sleep 8–9h. Extra protein. Recovery mode.</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <div class="note-title">// After 12 Weeks</div>
+        <p>Take photos. Compare. Run a new block with <b>exercise variations</b> (swap barbell bench for dumbbell, swap back squat for hack squat as primary). Consider a 4-week cut to reveal what you built.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESSION MODEL -->
+  <div class="prog-block">
+    <h3>PROGRESSION MODEL</h3>
+    <div class="prog-item"><b>Linear — Compounds</b>Add 2.5kg/week on barbell lifts when all reps are completed with perfect form.</div>
+    <div class="prog-item"><b>Double Progression — Isolations</b>Complete all sets at top of rep range → increase weight → drop back to bottom of range.</div>
+    <div class="prog-item"><b>Volume — Weekly</b>Track sets per muscle. Target 15–20 hard sets/muscle/week. Start at 14, build up over 4 weeks.</div>
+    <div class="prog-item" style="margin:0"><b>Frequency</b>Every muscle hits twice per week — once compound-heavy, once isolation-heavy. This is the key driver of intermediate hypertrophy.</div>
+  </div>
+
+</div><!-- end .content -->
+
+<!-- TIMER -->
+<div class="timer-overlay" id="timerOverlay">
+  <div style="text-align:center">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.12em;margin-bottom:12px">REST TIMER</div>
+    <div class="timer-circle">
+      <svg class="timer-svg" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="95" fill="none" stroke="#2a2a2a" stroke-width="3"/>
+        <circle class="timer-ring" id="timerRing" cx="100" cy="100" r="95"/>
+      </svg>
+      <div class="timer-time" id="timerDisplay">1:30</div>
+      <div class="timer-label" id="timerLabel">READY</div>
+    </div>
+  </div>
+  <div class="timer-presets">
+    <button class="preset-btn" onclick="setTimer(45)">45s</button>
+    <button class="preset-btn" onclick="setTimer(60)">60s</button>
+    <button class="preset-btn sel" onclick="setTimer(90)">90s</button>
+    <button class="preset-btn" onclick="setTimer(120)">2min</button>
+    <button class="preset-btn" onclick="setTimer(180)">3min</button>
+  </div>
+  <div class="timer-controls">
+    <button class="ctrl-btn ctrl-start" id="startBtn" onclick="startPause()">START</button>
+    <button class="ctrl-btn ctrl-reset" onclick="resetTimer()">RESET</button>
+    <button class="ctrl-btn ctrl-close" onclick="closeTimer()">CLOSE</button>
+  </div>
+</div>
+
+<div class="ios-hint" id="iosHint">
+  <p><b>Install on iPhone:</b> Tap Share ⎙ in Safari → <b>"Add to Home Screen"</b></p>
+  <button class="ios-hint-close" onclick="this.parentElement.classList.remove('show');localStorage.setItem('ih','1')">DISMISS</button>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+function toggle(id) { document.getElementById(id).classList.toggle('open'); }
+
+function showPhase(i, btn) {
+  document.querySelectorAll('.week-panel').forEach((p,j) => p.classList.toggle('active', j===i));
+  document.querySelectorAll('.phase-tab').forEach((t,j) => t.classList.toggle('active', j===i));
+  document.querySelector('.content').scrollTo({top:0,behavior:'smooth'});
+}
+
+// TIMER
+let totalSecs=90, remaining=90, timerInterval=null, running=false;
+const CIRC = 2*Math.PI*95;
+document.getElementById('timerRing').style.strokeDasharray = CIRC;
+
+function openTimer(s) {
+  totalSecs = s||90; remaining = totalSecs; running = false;
+  clearInterval(timerInterval);
+  document.getElementById('timerRing').style.stroke='var(--accent)';
+  document.getElementById('startBtn').textContent='START';
+  document.getElementById('timerLabel').textContent='READY';
+  updateDisplay();
+  document.getElementById('timerOverlay').classList.add('show');
+  document.querySelectorAll('.preset-btn').forEach(b => {
+    const v = b.textContent==='3min'?180:b.textContent==='2min'?120:parseInt(b.textContent);
+    b.classList.toggle('sel', v===s);
+  });
+}
+
+function closeTimer() { clearInterval(timerInterval); running=false; document.getElementById('timerOverlay').classList.remove('show'); }
+
+function setTimer(s) {
+  clearInterval(timerInterval); running=false;
+  totalSecs=s; remaining=s;
+  document.getElementById('timerRing').style.stroke='var(--accent)';
+  document.getElementById('startBtn').textContent='START';
+  document.getElementById('timerLabel').textContent='READY';
+  updateDisplay();
+  document.querySelectorAll('.preset-btn').forEach(b => {
+    const v = b.textContent==='3min'?180:b.textContent==='2min'?120:parseInt(b.textContent);
+    b.classList.toggle('sel', v===s);
+  });
+}
+
+function startPause() {
+  if (running) {
+    clearInterval(timerInterval); running=false;
+    document.getElementById('startBtn').textContent='RESUME';
+    document.getElementById('timerLabel').textContent='PAUSED';
+  } else {
+    if (remaining<=0) remaining=totalSecs;
+    running=true;
+    document.getElementById('startBtn').textContent='PAUSE';
+    document.getElementById('timerLabel').textContent='RESTING';
+    timerInterval=setInterval(()=>{
+      remaining--;
+      updateDisplay();
+      if(remaining<=0){
+        clearInterval(timerInterval); running=false;
+        document.getElementById('timerLabel').textContent='GO!';
+        document.getElementById('startBtn').textContent='RESTART';
+        document.getElementById('timerRing').style.stroke='var(--cb)';
+        if(navigator.vibrate) navigator.vibrate([200,100,200]);
+      }
+    },1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval); running=false; remaining=totalSecs;
+  document.getElementById('startBtn').textContent='START';
+  document.getElementById('timerLabel').textContent='READY';
+  document.getElementById('timerRing').style.stroke='var(--accent)';
+  updateDisplay();
+}
+
+function updateDisplay() {
+  const m=Math.floor(remaining/60), s=remaining%60;
+  document.getElementById('timerDisplay').textContent=m+':'+String(s).padStart(2,'0');
+  document.getElementById('timerRing').style.strokeDashoffset=CIRC*(1-remaining/totalSecs);
+}
+
+updateDisplay();
+
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if(isIOS && !window.navigator.standalone && !localStorage.getItem('ih'))
+  setTimeout(()=>document.getElementById('iosHint').classList.add('show'),2000);
+</script>
+</body>
+</html>
